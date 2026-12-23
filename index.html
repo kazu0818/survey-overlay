@@ -897,7 +897,32 @@ body.measure .leaflet-container{cursor:crosshair}
 /* メニューを開いている間はパネルの左側に寄せる */
 @media (min-width:701px){body.panelopen #locWrap{right:332px;bottom:84px}}
 /* 狭い画面では透過スライダーの上に逃がす */
-@media (max-width:700px){#locWrap{bottom:84px}.leaflet-bottom.leaflet-left{bottom:66px}}
+@media (max-width:900px){#locWrap{bottom:84px}}
+@media (max-width:700px){.leaflet-bottom.leaflet-left{bottom:66px}}
+
+/* ---- 座標で落としたポイント ---- */
+.bp{position:relative;width:28px;height:28px;cursor:pointer}
+.bp svg{display:block;width:28px;height:28px;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.bp-nm{position:absolute;left:30px;top:50%;transform:translateY(-50%);background:#6d28d9;color:#fff;border:1.5px solid #fff;border-radius:7px;
+  padding:2px 7px;font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.bp.sel .bp-nm{background:#1f6fd0}
+#secPts input[type=text],#secPts textarea,.ptpop input{font-size:16px}
+#secPts .row label{min-width:66px}
+#ptPrev{min-height:19px;font-variant-numeric:tabular-nums}
+#ptPrev.ok{color:var(--ok);font-weight:600}
+#ptPrev.ng,#ptBulkMsg.ng{color:var(--warn);font-weight:600}
+#ptBulk{margin:10px 0 6px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fafbfd}
+#ptBulk[open]{padding-bottom:10px}
+#ptBulk summary{font-size:13px;font-weight:600;padding:11px 0;cursor:pointer}
+#ptText{width:100%;height:112px;resize:vertical;font-family:inherit;line-height:1.5;padding:8px;border:1px solid var(--line);border-radius:8px;white-space:pre;overflow:auto}
+.ptrow .nm{white-space:normal;line-height:1.45;font-variant-numeric:tabular-nums}
+.ptrow .nm b{display:block;font-size:13px;overflow-wrap:anywhere}
+.ptrow .nm small{font-size:11px;color:var(--sub)}
+.ptpop .ttl2{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.ptpop .co{font-size:12.5px;line-height:1.65;color:#16202f;font-variant-numeric:tabular-nums}
+.ptpop .err{font-size:12px;color:var(--warn);font-weight:600;line-height:1.5}
+.ptpop .err:empty{display:none}
+.ptpop button{min-height:38px;font-size:13px}
 
 .ovimg{image-rendering:auto}
 /* ---- 図面リスト ---- */
@@ -989,7 +1014,7 @@ body.adjust.multi #adjSel{display:flex}
 
 <div id="locWrap">
   <div id="measCard">
-    <div class="mh"><span>計画地点まで</span><button id="btnMeasClear">✕ 消す</button></div>
+    <div class="mh"><span id="measName">計画地点まで</span><button id="btnMeasClear">✕ 消す</button></div>
     <div id="measMain">地図をタップ</div>
     <div id="measSub">計画地点を地図上でタップしてください</div>
   </div>
@@ -1020,6 +1045,36 @@ body.adjust.multi #adjSel{display:flex}
     <div id="drawList"></div>
     <p class="hint">図面は何枚でも重ねられます。チェックで表示／非表示、「選択」を押した図面が位置合わせ・調整・見え方の対象になります（調整中は青い破線で囲みます）。名前はその場で書き換えられます。</p>
     <p class="hint">CADは「背景を白・線を濃く」した状態でPNGに書き出すと見やすくなります。PDFの場合はスクリーンショットか画像書き出しをご利用ください。</p>
+  </div>
+
+  <div class="sec" id="secPts">
+    <h3>座標でポイントを落とす</h3>
+    <div class="row"><label for="ptKind">座標の種類</label><select id="ptKind">
+      <option value="xy">平面直角座標（X・Y）</option>
+      <option value="ll">緯度・経度</option>
+    </select></div>
+    <div class="row" id="ptZoneRow"><label for="ptZone">系番号</label><select id="ptZone"></select></div>
+    <div class="row"><label for="ptName">名称</label><input type="text" id="ptName" placeholder="例：B-1" autocomplete="off"></div>
+    <div class="row"><label for="ptA" id="ptLa">X（北）</label><input type="text" id="ptA" autocomplete="off"></div>
+    <div class="row"><label for="ptB" id="ptLb">Y（東）</label><input type="text" id="ptB" autocomplete="off"></div>
+    <div class="chk" id="ptSwapRow"><input type="checkbox" id="ptSwap"><label for="ptSwap" style="min-width:0">CADの値で入力（X＝東・Y＝北）</label></div>
+    <p class="hint" id="ptPrev"></p>
+    <button class="primary" style="width:100%" id="btnPtAdd">ポイントを落とす</button>
+    <button style="width:100%;margin-top:6px" id="btnPtGo">落として、現在地からの距離・方位を表示</button>
+    <details id="ptBulk">
+      <summary>Excel・CSVからまとめて落とす</summary>
+      <textarea id="ptText" spellcheck="false" aria-label="座標の一覧"></textarea>
+      <button style="width:100%;margin-top:6px" id="btnPtBulk">貼り付けた座標をすべて落とす</button>
+      <p class="hint" id="ptBulkMsg"></p>
+      <p class="hint" id="ptBulkHint"></p>
+    </details>
+    <div class="chk"><input type="checkbox" id="chkPts" checked><label for="chkPts" style="min-width:0">ポイントを表示する</label></div>
+    <div id="ptList"></div>
+    <div class="grid2" id="ptTools" style="margin-top:8px">
+      <button id="btnPtFit">全点を表示</button>
+      <button id="btnPtClear">すべて削除</button>
+    </div>
+    <p class="hint">座標は世界測地系（JGD2011／JGD2000）で入力してください。旧日本測地系の座標は400mほどずれます。落とした点をタップすると、座標の確認・修正・削除と、現在地からの距離・方位の表示ができます。</p>
   </div>
 
   <div class="sec">
@@ -1113,7 +1168,7 @@ body.adjust.multi #adjSel{display:flex}
     <div class="row"><input type="text" id="siteInput" placeholder="現場名（例：小池2期 A測線）"></div>
     <button class="primary" style="width:100%" id="btnSave">この状態を保存</button>
     <div id="savedList"></div>
-    <p class="hint">図面・位置合わせ・地図の種類をこの端末に保存します。次回は一覧から開くだけで立会を始められます。</p>
+    <p class="hint">図面・位置合わせ・座標のポイント・地図の種類をこの端末に保存します。次回は一覧から開くだけで立会を始められます。</p>
   </div>
 
   <div class="sec">
@@ -2076,7 +2131,7 @@ function startGps(){
       gpsMarker.setLatLng(ll);
       gpsCircle.setLatLng(ll).setRadius(acc);
     }
-    if(first) centerOnGps();
+    if(first){ if(measOn && measPt) fitMeas(); else centerOnGps(); }
     else if(isFollow()) map.panTo(ll,{animate:true,duration:0.6});
     const t=new Date(p.timestamp).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     $('#gpsInfo').textContent=`精度 ±${Math.round(acc)} m　更新 ${t}`;
@@ -2176,9 +2231,9 @@ $('#btnLock').onclick=()=>{
 function setPresent(on){
   document.body.classList.toggle('present',on);
   if(on){
-    cancelPick(); setMode('map'); closePanel();
+    cancelPick(); setMode('map'); closePanel(); map.closePopup();
     $('#presentName').textContent=$('#siteName').textContent;
-    $('#presentName').style.display = ST ? '' : 'none';
+    $('#presentName').style.display = $('#siteName').textContent==='図面未読込' ? 'none' : '';
     toast('立会モード：右上の「立会モード終了」で元に戻ります');
   }
   placeCompass();
@@ -2189,7 +2244,7 @@ $('#btnPresentExit').onclick=()=>setPresent(false);
 addEventListener('keydown',e=>{ if(e.key==='Escape' && document.body.classList.contains('present')) setPresent(false); });
 
 /* ===== 距離・方位（現在地 → 計画地点） ===== */
-let measOn=false, measTgt=null, measMk=null, measLine=null;
+let measOn=false, measTgt=null, measMk=null, measLine=null, measPt=null;   // measPt＝目標が座標のポイントのときのid
 const DIR16=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
 /* GRS80楕円体の曲率半径で局所的な東西・南北距離を求める（数百m程度まで誤差は無視できる） */
 function enMeters(a,b){
@@ -2204,6 +2259,8 @@ function renderMeas(){
   document.body.classList.toggle('measure',measOn);
   $('#measCard').classList.toggle('on',measOn);
   $('#measLabel').textContent = measOn ? '距離・方位 ON' : '距離・方位';
+  const bp=measPt && bps.find(p=>p.id===measPt);
+  $('#measName').textContent = (bp?bp.name:'計画地点')+'まで';
   if(!measOn) return;
   if(!measTgt){
     $('#measMain').textContent='地図をタップ';
@@ -2214,7 +2271,7 @@ function renderMeas(){
     $('#measMain').textContent='測位中…';
     $('#measSub').textContent='現在地が取れると距離と方位を表示します';
     if(measLine){ map.removeLayer(measLine); measLine=null; }
-    measMk.setTooltipContent('計画地点');
+    measMk.setTooltipContent(bp?'測位中…':'計画地点');
     return;
   }
   const v=enMeters(gpsLast,measTgt), d=Math.hypot(v.E,v.N);
@@ -2232,7 +2289,7 @@ function renderMeas(){
 function clearMeasTarget(){
   if(measMk){ map.removeLayer(measMk); measMk=null; }
   if(measLine){ map.removeLayer(measLine); measLine=null; }
-  measTgt=null;
+  measTgt=null; measPt=null;
 }
 function setMeas(on){
   measOn=on;
@@ -2245,16 +2302,338 @@ function setMeas(on){
 }
 $('#btnMeas').onclick=()=>setMeas(!measOn);
 $('#btnMeasClear').onclick=()=>setMeas(false);
-map.on('click',e=>{
-  if(!measOn || mode!=='map') return;
-  measTgt=e.latlng;
+map.on('click',e=>{ if(measOn && mode==='map') setMeasTarget(e.latlng); });
+function setMeasTarget(ll,bp){
+  measTgt=ll; measPt=bp?bp.id:null;
   if(!measMk){
     measMk=L.marker(measTgt,{interactive:false,zIndexOffset:900,
       icon:L.divIcon({className:'',html:'<div class="tgt"></div>',iconSize:[30,30],iconAnchor:[15,15]})})
       .bindTooltip('計画地点',{permanent:true,direction:'top',offset:[0,-16],className:'measTip'}).addTo(map);
   }else measMk.setLatLng(measTgt);
   renderMeas();
+  if(bp) fitMeas();
+}
+/* 座標のポイントが目標のときは、現在地と目標の両方が画面に入るようにする（追従すると目標が画面から出るので止める） */
+function fitMeas(){
+  if(!measTgt || !gpsLast) return;
+  pauseFollow();
+  const b=map.getBounds().pad(-0.12);
+  if(map.getZoom()>=16 && b.contains(gpsLast) && b.contains(measTgt)) return;
+  map.fitBounds(L.latLngBounds([gpsLast,measTgt]),{paddingTopLeft:[90,100],paddingBottomRight:[110,170],maxZoom:18,animate:false});
+}
+
+/* ===== 座標で落とすポイント =====
+   平面直角座標（世界測地系・GRS80、19座標系）または緯度経度から地図上に点を落とす。
+   X＝北、Y＝東（測量座標）で保持する。CAD画面の値（X＝東、Y＝北）は読み込むときに入れ替える。 */
+const ZONES=[null,
+  [33,129.5,'長崎・鹿児島の一部'],[33,131,'福岡・佐賀・熊本・大分・宮崎・鹿児島'],[36,132+1/6,'山口・島根・広島'],
+  [33,133.5,'愛媛・香川・徳島・高知'],[36,134+1/3,'兵庫・鳥取・岡山'],[36,136,'京都・大阪・福井・滋賀・三重・奈良・和歌山'],
+  [36,137+1/6,'石川・富山・岐阜・愛知'],[36,138.5,'新潟・長野・山梨・静岡'],[36,139+5/6,'東京・福島・栃木・茨城・埼玉・千葉・群馬・神奈川'],
+  [40,140+5/6,'青森・秋田・山形・岩手・宮城'],[44,140.25,'北海道西部'],[44,142.25,'北海道中部'],[44,144.25,'北海道東部'],
+  [26,142,'小笠原'],[26,127.5,'沖縄本島'],[26,124,'石垣・西表'],[26,131,'大東諸島'],[20,136,'沖ノ鳥島'],[26,154,'南鳥島']];
+const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX'];
+/* ガウス・クリューゲル投影（国土地理院の計算式、河瀬2011） */
+const TM=(function(){
+  const a=6378137, F=298.257222101, m0=0.9999, n=1/(2*F-1), n2=n*n, n3=n2*n, n4=n3*n, n5=n4*n, n6=n5*n;
+  const A0=1+n2/4+n4/64, K=m0*a/(1+n), Ab=K*A0;
+  const A=[0,-3/2*(n-n3/8-n5/64),15/16*(n2-n4/4),-35/48*(n3-5/16*n5),315/512*n4,-693/1280*n5];
+  const al=[0,n/2-2/3*n2+5/16*n3+41/180*n4-127/288*n5, 13/48*n2-3/5*n3+557/1440*n4+281/630*n5,
+    61/240*n3-103/140*n4+15061/26880*n5, 49561/161280*n4-179/168*n5, 34729/80640*n5];
+  const be=[0,n/2-2/3*n2+37/96*n3-n4/360-81/512*n5, n2/48+n3/15-437/1440*n4+46/105*n5,
+    17/480*n3-37/840*n4-209/4480*n5, 4397/161280*n4-11/504*n5, 4583/161280*n5];
+  const de=[0,2*n-2/3*n2-2*n3+116/45*n4+26/45*n5-2854/675*n6, 7/3*n2-8/5*n3-227/45*n4+2704/315*n5+2323/945*n6,
+    56/15*n3-136/35*n4-1262/105*n5+73814/2835*n6, 4279/630*n4-332/35*n5-399572/14175*n6, 4174/315*n5-144838/6237*n6, 601676/22275*n6];
+  const S0=p=>{ let s=A0*p; for(let j=1;j<=5;j++) s+=A[j]*Math.sin(2*j*p); return K*s; };
+  return {
+    toLL(X,Y,z){
+      const xi=(X+S0(ZONES[z][0]*D2R))/Ab, et=Y/Ab; let x1=xi, e1=et;
+      for(let j=1;j<=5;j++){ x1-=be[j]*Math.sin(2*j*xi)*Math.cosh(2*j*et); e1-=be[j]*Math.cos(2*j*xi)*Math.sinh(2*j*et); }
+      const ch=Math.asin(Math.sin(x1)/Math.cosh(e1)); let ph=ch;
+      for(let j=1;j<=6;j++) ph+=de[j]*Math.sin(2*j*ch);
+      return {lat:ph/D2R, lng:ZONES[z][1]+Math.atan2(Math.sinh(e1),Math.cos(x1))/D2R};
+    },
+    toXY(lat,lng,z){
+      const p=lat*D2R, dl=(lng-ZONES[z][1])*D2R, c=2*Math.sqrt(n)/(1+n), s=Math.sin(p);
+      const t=Math.sinh(Math.atanh(s)-c*Math.atanh(c*s)), tb=Math.sqrt(1+t*t);
+      const x1=Math.atan2(t,Math.cos(dl)), e1=Math.atanh(Math.sin(dl)/tb); let xi=x1, et=e1;
+      for(let j=1;j<=5;j++){ xi+=al[j]*Math.sin(2*j*x1)*Math.cosh(2*j*e1); et+=al[j]*Math.cos(2*j*x1)*Math.sinh(2*j*e1); }
+      return {X:Ab*xi-S0(ZONES[z][0]*D2R), Y:Ab*et};
+    }
+  };
+})();
+
+/* ---- 入力の読み取り（全角・カンマ・各種マイナス記号に対応） ---- */
+const zen=s=>String(s==null?'':s).replace(/[º˚]/g,'°').normalize('NFKC').replace(/[−‐‑‒–—―ー]/g,'-').trim();
+function readNum(s){
+  const t=zen(s).replace(/[,\s]/g,'').replace(/^[XYxy]=?/,'').replace(/^[▲△]/,'-').replace(/m$/i,'');
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : null;
+}
+/* 度の読み取り：33.8412 ／ 33°50'28.3" ／ 33度50分28.3秒 ／ 33-50-28.3 ／ 335028.3 */
+function readDeg(s){
+  const t=zen(s).replace(/^(北緯|東経|[NE])/i,'').replace(/[NE]$/i,'').trim();
+  if(!/^\d/.test(t) || /[^\d.\s°度'’′"”″分秒:\-]/.test(t)) return null;
+  const v=(t.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  let d=v[0],m=v[1]||0,c=v[2]||0;
+  if(v.length===1){
+    if(d<=180) return d;
+    if(d<100000) return null;
+    c=d%100; m=Math.floor(d/100)%100; d=Math.floor(d/10000);
+  }
+  if(v.length>3 || m>=60 || c>=60) return null;
+  return d+m/60+c/3600;
+}
+/* 日本の範囲に入るか（系番号・XとYの並び・単位の取り違えをここで止める） */
+const inJapan=ll=>ll.lat>=20 && ll.lat<=46 && ll.lng>=122 && ll.lng<=154.5;
+/* 入力2つ → {kind,zone,X,Y,lat,lng}。読めないときは {err} */
+function readPoint(kind,zone,a,b,swap){
+  if(kind==='ll'){
+    let lat=readDeg(a), lng=readDeg(b);
+    if(lat===null||lng===null) return {err:'緯度・経度を読み取れません'};
+    if(lat>90 && lng<90) [lat,lng]=[lng,lat];
+    return inJapan({lat,lng}) ? {kind,lat,lng} : {err:'日本の範囲に入りません。緯度と経度を確認してください'};
+  }
+  let X=readNum(a), Y=readNum(b);
+  if(X===null||Y===null) return {err:'X・Yを数値として読み取れません'};
+  if(swap) [X,Y]=[Y,X];
+  const ll=(Math.abs(X)<2e6 && Math.abs(Y)<1e6) ? TM.toLL(X,Y,zone) : null;
+  if(!ll || !inJapan(ll)) return {err:'日本の範囲に入りません。系番号、XとYの並び、単位（m）を確認してください'};
+  return {kind,zone,X,Y,lat:ll.lat,lng:ll.lng};
+}
+
+/* ---- 状態と描画 ---- */
+let bps=[];                  // {id,name,kind:'xy'|'ll',zone,X,Y,lat,lng}
+let bpMk={}, bpSel=null;
+const bpLayer=L.layerGroup().addTo(map);
+const fmtXY=v=>(Math.abs(v)<0.0005?0:v).toFixed(3);
+const txLL=p=>`北緯 ${p.lat.toFixed(6)}°　東経 ${p.lng.toFixed(6)}°`;
+const txXY=q=>`X ${fmtXY(q.X)}　Y ${fmtXY(q.Y)}`;
+function bpIcon(p){
+  const el=document.createElement('div'); el.className='bp'+(bpSel===p.id?' sel':'');
+  const c=bpSel===p.id?'#1f6fd0':'#6d28d9';
+  el.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="6"><circle cx="14" cy="14" r="8.5"/><path d="M14 1v26M1 14h26"/></g>
+    <circle cx="14" cy="14" r="8.5" fill="rgba(255,255,255,.45)"/><g fill="none" stroke="${c}"><circle cx="14" cy="14" r="8.5" stroke-width="3"/><path d="M14 1v26M1 14h26" stroke-width="1.8"/></g></svg>`;
+  const nm=document.createElement('span'); nm.className='bp-nm'; nm.textContent=p.name; el.appendChild(nm);
+  return L.divIcon({className:'',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-10],html:el});
+}
+function drawBp(p){
+  if(bpMk[p.id]) bpLayer.removeLayer(bpMk[p.id]);
+  const m=L.marker([p.lat,p.lng],{icon:bpIcon(p),zIndexOffset:700,title:p.name}).addTo(bpLayer);
+  m.on('click',e=>{
+    /* 位置合わせ中：地図側を選ぶ番なら、この点の座標そのものを使う（図面側を選ぶ番なら普通のタップとして扱う） */
+    if(mode==='pick' && pick){ handlePick(null, pick.pending ? L.latLng(p.lat,p.lng) : map.mouseEventToLatLng(e.originalEvent)); return; }
+    if(measOn){ setMeasTarget(L.latLng(p.lat,p.lng),p); return; }
+    openBp(p.id);
+  });
+  bpMk[p.id]=m;
+}
+function redrawBps(){ bpLayer.clearLayers(); bpMk={}; bps.forEach(drawBp); renderBpList(); }
+function renderBpList(){
+  const box=$('#ptList'); box.innerHTML='';
+  $('#ptTools').style.display=bps.length?'':'none';
+  if(!bps.length){ box.innerHTML='<p class="hint">まだありません。</p>'; return; }
+  bps.forEach(p=>{
+    const row=document.createElement('div'); row.className='saved ptrow';
+    const nm=document.createElement('span'); nm.className='nm';
+    const b=document.createElement('b'); b.textContent=p.name;
+    const s=document.createElement('small'); s.textContent=p.kind==='xy'?txXY(p):`${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`;
+    nm.append(b,s);
+    const b1=document.createElement('button'); b1.textContent='表示';
+    b1.onclick=()=>{ showBps(true); if(innerWidth<=700) closePanel(); gotoLL(p); openBp(p.id); };
+    row.append(nm,b1); box.appendChild(row);
+  });
+}
+function showBps(v){ $('#chkPts').checked=v; if(v) bpLayer.addTo(map); else map.removeLayer(bpLayer); }
+/* 現在地の追従中に地図を動かすと引き戻されるので、先に追従を止める */
+function pauseFollow(){ if(gpsWatch!==null && isFollow()){ $('#chkFollow').checked=false; renderLoc(); } }
+function gotoLL(p){ pauseFollow(); map.setView([p.lat,p.lng],Math.max(map.getZoom(),17),{animate:false}); }
+function fitBps(){
+  if(!bps.length) return;
+  if(bps.length===1){ gotoLL(bps[0]); return; }
+  pauseFollow();
+  map.fitBounds(L.latLngBounds(bps.map(p=>[p.lat,p.lng])),{padding:[90,90],maxZoom:18,animate:false});
+}
+/* 次の名称：末尾の数字を1つ進める（B-1→B-2、BP09→BP10） */
+function nextName(s){
+  const m=/^(.*?)(\d+)(\D*)$/.exec(s||''); if(!m) return '';
+  return m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3];
+}
+function freeName(){ let i=1; while(bps.some(p=>p.name==='P'+i)) i++; return 'P'+i; }
+function addBp(q,name){
+  name=(name||'').trim()||freeName();
+  if(bps.some(p=>p.name===name && Math.abs(p.lat-q.lat)<1e-8 && Math.abs(p.lng-q.lng)<1e-8)) return null;   /* 同じ点の二重登録を防ぐ */
+  const p={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), name, ...q};
+  bps.push(p); drawBp(p); return p;
+}
+/* 保存データ・現場ファイルから読むときの検査 */
+function normBps(a){
+  return (Array.isArray(a)?a:[]).filter(p=>p && Number.isFinite(p.lat) && Number.isFinite(p.lng)).map((p,i)=>{
+    const xy=p.kind==='xy' && ZONES[p.zone] && Number.isFinite(p.X) && Number.isFinite(p.Y);
+    const o={id:'b'+i+'_'+Math.random().toString(36).slice(2,8), name:String(p.name==null?'':p.name), kind:xy?'xy':'ll', lat:p.lat, lng:p.lng};
+    return xy ? Object.assign(o,{zone:p.zone,X:p.X,Y:p.Y}) : o;
+  });
+}
+
+/* 現在地からこの点までの距離・方位を出す */
+function guideTo(p){
+  showBps(true); closePanel();
+  if(!measOn) setMeas(true);
+  setMeasTarget(L.latLng(p.lat,p.lng),p);
+  toast(`「${p.name}」までの距離と方位を表示します`);
+}
+
+/* ---- 点をタップしたときの吹き出し（立会モードでは表示だけ） ---- */
+function openBp(id){
+  const p=bps.find(x=>x.id===id); if(!p) return;
+  const view=document.body.classList.contains('present');
+  bpSel=id; drawBp(p);
+  const mk=bpMk[id];
+  const E=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; };
+  const box=E('div','pedit ptpop'), z=p.kind==='xy'?p.zone:+$('#ptZone').value;
+  const xy=p.kind==='xy'?p:TM.toXY(p.lat,p.lng,z);
+  const co=E('div','co'); co.append(E('div','',txLL(p)), E('div','',`${txXY(xy)}（第${ROMAN[z]}系）`));
+  const go=E('button','','現在地からの距離・方位');
+  go.onclick=()=>{ mk.closePopup(); guideTo(p); };
+  if(view){ box.append(E('div','ttl2',p.name),co,go); }
+  else{
+    const field=(lb,v)=>{ const r=E('div','r'), i=E('input'); i.type='text'; i.value=v; i.autocomplete='off'; i.setAttribute('aria-label',lb); r.append(E('label','',lb),i); box.appendChild(r); return i; };
+    const iN=field('名称',p.name), isXY=p.kind==='xy';
+    const iA=field(isXY?'X（北）':'緯度', isXY?fmtXY(p.X):p.lat.toFixed(8)), iB=field(isXY?'Y（東）':'経度', isXY?fmtXY(p.Y):p.lng.toFixed(8));
+    const a0=iA.value, b0=iB.value, err=E('div','err');
+    const row=E('div','r'), ok=E('button','primary','保存'), del=E('button','','削除'); ok.style.flex='1';
+    ok.onclick=()=>{
+      if(iA.value!==a0 || iB.value!==b0){
+        const q=readPoint(p.kind,p.zone,iA.value,iB.value,false);
+        if(q.err){ err.textContent=q.err; return; }
+        Object.assign(p,q);
+        if(measPt===p.id) setMeasTarget(L.latLng(p.lat,p.lng),p);
+      }
+      p.name=iN.value.trim()||p.name;
+      bpSel=null; mk.closePopup(); redrawBps(); if(measPt===p.id) renderMeas();
+    };
+    del.onclick=()=>{
+      bpSel=null; mk.closePopup(); bps=bps.filter(x=>x.id!==id);
+      if(measPt===id){ clearMeasTarget(); renderMeas(); }
+      redrawBps(); toast(`「${p.name}」を削除しました`);
+    };
+    row.append(ok,del); box.append(co,err,row,go);
+  }
+  mk.bindPopup(box,{minWidth:236,autoPanPaddingTopLeft:[84,66],autoPanPaddingBottomRight:[24,90]}).openPopup();
+  mk.on('popupclose',()=>{ if(bpSel===id){ bpSel=null; if(bps.includes(p)) drawBp(p); } });
+}
+
+/* ---- 入力欄 ---- */
+$('#ptZone').innerHTML=ZONES.map((z,i)=>z?`<option value="${i}"${i===4?' selected':''}>第${ROMAN[i]}系（${z[2]}）</option>`:'').join('');
+try{ const s=JSON.parse(localStorage.getItem('bview-pt')||'{}'); if(ZONES[s.zone]) $('#ptZone').value=s.zone; if(s.kind==='ll') $('#ptKind').value='ll'; }catch(_){}
+function ptForm(){
+  const ll=$('#ptKind').value==='ll', sw=$('#ptSwap').checked;
+  $('#ptZoneRow').style.display=$('#ptSwapRow').style.display=ll?'none':'';
+  $('#ptLa').textContent=ll?'緯度':sw?'X（東）':'X（北）'; $('#ptLb').textContent=ll?'経度':sw?'Y（北）':'Y（東）';
+  $('#ptA').placeholder=ll?'例：33.841234':sw?'例：-67512.345':'例：93456.789';
+  $('#ptB').placeholder=ll?'例：132.765432':sw?'例：93456.789':'例：-67512.345';
+  $('#ptText').placeholder=ll?'B-1\t33.841234\t132.765432\nB-2\t33.841567\t132.765987':sw?'B-1\t-67512.345\t93456.789\nB-2\t-67480.120\t93470.005':'B-1\t93456.789\t-67512.345\nB-2\t93470.005\t-67480.120';
+  $('#ptBulkHint').textContent=`1行に1点、「名称・${ll?'緯度・経度':sw?'X（東）・Y（北）':'X（北）・Y（東）'}」の順に並べます。Excelのセル範囲をコピーしてそのまま貼り付けられます。「${ll?'緯度」「経度':'X」「Y'}」の見出し行を含めて貼り付けると、列の並びが違っていても自動で読み取ります。`;
+  try{ localStorage.setItem('bview-pt',JSON.stringify({kind:$('#ptKind').value,zone:+$('#ptZone').value})); }catch(_){}
+  ptPreview();
+}
+function ptRead(){ return readPoint($('#ptKind').value,+$('#ptZone').value,$('#ptA').value,$('#ptB').value,$('#ptSwap').checked); }
+function ptPreview(){
+  const el=$('#ptPrev'); el.className='hint';
+  if(!$('#ptA').value.trim() || !$('#ptB').value.trim()){ el.textContent=''; return; }
+  const q=ptRead(); el.classList.add(q.err?'ng':'ok'); el.textContent=q.err||txLL(q);
+}
+['#ptKind','#ptZone','#ptSwap'].forEach(s=>$(s).onchange=ptForm);
+['#ptA','#ptB'].forEach(s=>$(s).oninput=ptPreview);
+/* 「33.84, 132.77」のように2つ続きで貼り付けたら、2つの欄に分ける */
+$('#ptA').addEventListener('paste',e=>{
+  const c=((e.clipboardData&&e.clipboardData.getData('text'))||'').trim().split(/\t|,\s+|、|，/), f=$('#ptKind').value==='ll'?readDeg:readNum;
+  if(c.length===2 && f(c[0])!==null && f(c[1])!==null){ e.preventDefault(); $('#ptA').value=c[0].trim(); $('#ptB').value=c[1].trim(); ptPreview(); }
 });
+function farNote(p){
+  const o=bps.find(x=>x!==p); if(!o) return '';
+  const v=enMeters(o,p), d=Math.hypot(v.E,v.N)/1000;
+  return d>50 ? `。「${o.name}」から約${Math.round(d)}km離れています。系番号とX・Yの並びを確認してください` : '';
+}
+function ptSubmit(){
+  if(!$('#ptA').value.trim() || !$('#ptB').value.trim()){ toast(`${$('#ptLa').textContent}と${$('#ptLb').textContent}を入力してください`); return false; }
+  const q=ptRead(); if(q.err){ ptPreview(); toast(q.err); return false; }
+  const typed=$('#ptName').value.trim(), dup=typed && bps.some(p=>p.name===typed);
+  const p=addBp(q,typed);
+  if(!p){ toast(`「${typed}」は同じ座標で登録済みです`); return false; }
+  showBps(true); renderBpList(); gotoLL(p); if(innerWidth<=700) closePanel();
+  $('#ptName').value=nextName(typed); $('#ptA').value=$('#ptB').value=''; ptPreview();
+  toast(`「${p.name}」を落としました`+(dup?'（同じ名称の点がほかにもあります）':'')+farNote(p));
+  return p;
+}
+$('#btnPtAdd').onclick=ptSubmit;
+$('#btnPtGo').onclick=()=>{ const p=ptSubmit(); if(p) guideTo(p); };
+$('#ptName').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) $('#ptA').focus(); };
+$('#ptA').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) $('#ptB').focus(); };
+$('#ptB').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing && ptSubmit() && innerWidth>700) $('#ptA').focus(); };
+
+/* ---- まとめて読み取り ---- */
+function splitRow(s){
+  if(s.includes('\t')) return s.split('\t').map(c=>c.trim().replace(/^"(.*)"$/,'$1'));
+  if(/[,，、]/.test(s)) return (s.replace(/[，、]/g,',').match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[])
+    .map(c=>c.replace(/,$/,'').trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"').trim());
+  return s.trim().split(/\s+/);
+}
+function parseBulk(text,kind,zone,swap){
+  const out=[], skip=[]; let col=null, colName=-1;
+  String(text).split(/\r\n|\n|\r/).forEach((line,i)=>{
+    if(!line.trim()) return;
+    const c=splitRow(line); while(c.length && !c[c.length-1]) c.pop();
+    if(!c.length) return;
+    /* 見出し行：X・Y（緯度・経度）と名称の列を探す */
+    const h=c.map(x=>zen(x).replace(/\s/g,'').toUpperCase()), at=re=>h.findIndex(x=>re.test(x));
+    let n=c.length>1 ? at(/^(名称|名前|地点|点名|測点|孔|調査|ボーリング|NAME|POINT)/) : -1;
+    if(n<0 && c.length>1) n=at(/^(番号|NO\.?$|ID$)/);
+    const xy=[at(/^(座標)?X(座標|[(\[]|$)/),at(/^(座標)?Y(座標|[(\[]|$)/)], ll=[at(/^(緯度|北緯|LAT)/),at(/^(経度|東経|LON|LNG)/)];
+    const isXY=xy[0]>=0&&xy[1]>=0, isLL=ll[0]>=0&&ll[1]>=0;
+    const nums=c.filter(x=>readNum(x)!==null||readDeg(x)!==null).length;
+    if(isXY||isLL||(n>=0&&!nums)){
+      if(isXY||isLL){ const k=(kind==='xy'?isXY:!isLL)?'xy':'ll'; col={kind:k, a:(k==='xy'?xy:ll)[0], b:(k==='xy'?xy:ll)[1]}; }
+      if(n>=0) colName=n;
+      return;
+    }
+    if(c.length===1 && !nums && !out.length) return;        /* 表題など */
+    let k=kind, a, b, name='';
+    if(col){ k=col.kind; a=c[col.a]; b=c[col.b]; name=c[colName>=0?colName:0]||''; if(colName<0 && (col.a===0||col.b===0)) name=''; }
+    else{
+      const f=k==='ll'?readDeg:readNum;
+      const hit=j=>{ const u=f(c[j]), v=f(c[j+1]); if(u===null||v===null) return false; return k==='ll' ? !readPoint('ll',zone,c[j],c[j+1]).err : true; };
+      /* 平面直角座標で先頭が「1」「12」のような整数なら名称とみなす */
+      let j = k==='xy' && c.length>=3 && !(readNum(c[0])!==null && (/[.]/.test(zen(c[0])) || Math.abs(readNum(c[0]))>=1000 || readNum(c[0])<0)) ? 1 : 0;
+      while(j<c.length-1 && !hit(j)) j++;
+      if(j<c.length-1){ a=c[j]; b=c[j+1]; name=j>0?c[j-1]:''; }
+    }
+    const q = a===undefined||b===undefined ? {err:'座標が見つかりません'} : readPoint(k,zone,a,b,swap);
+    if(q.err) skip.push({no:i+1,err:q.err}); else out.push({q,name});
+  });
+  return {out,skip};
+}
+$('#btnPtBulk').onclick=()=>{
+  const msg=$('#ptBulkMsg'); msg.className='hint'; msg.textContent='';
+  if(!$('#ptText').value.trim()){ toast('座標の一覧を貼り付けてください'); return; }
+  const r=parseBulk($('#ptText').value,$('#ptKind').value,+$('#ptZone').value,$('#ptSwap').checked);
+  let add=0, same=0; r.out.forEach(o=>{ if(addBp(o.q,o.name)) add++; else same++; });
+  const t=[`${add}点を落としました。`];
+  if(same) t.push(`登録済みの${same}点は飛ばしました。`);
+  if(r.skip.length) t.push(`読めなかった行：${r.skip.slice(0,5).map(s=>`${s.no}行目（${s.err}）`).join('、')}${r.skip.length>5?` ほか${r.skip.length-5}行`:''}`);
+  msg.textContent=t.join(''); msg.classList.toggle('ng',!add||r.skip.length>0);
+  if(add){ showBps(true); renderBpList(); fitBps(); if(!r.skip.length) $('#ptText').value=''; }
+  toast(add?`${add}点を落としました`:same&&!r.skip.length?'すべて登録済みの点です':'座標を読み取れませんでした');
+};
+$('#chkPts').onchange=e=>showBps(e.target.checked);
+$('#btnPtFit').onclick=()=>{ showBps(true); fitBps(); if(innerWidth<=700) closePanel(); };
+/* 打ち直しの手間が大きいので、2回押したときだけ消す */
+let ptClrT=null;
+$('#btnPtClear').onclick=e=>{
+  const b=e.currentTarget, reset=()=>{ clearTimeout(ptClrT); ptClrT=null; b.textContent='すべて削除'; b.style.color=''; };
+  if(!ptClrT){ b.textContent='もう一度押すと削除'; b.style.color='#c2410c'; ptClrT=setTimeout(reset,3000); return; }
+  reset(); map.closePopup(); if(measPt){ clearMeasTarget(); renderMeas(); }
+  bps=[]; bpSel=null; redrawBps(); toast('ポイントをすべて削除しました');
+};
+ptForm(); renderBpList();
 
 /* パネル開閉 */
 function closePanel(){ $('#panel').classList.remove('open'); }
@@ -2297,9 +2676,11 @@ async function renderSites(){
   });
   if(!arr.length) box.innerHTML='<p class="hint">保存された現場はありません。</p>';
 }
+/* 現場名：入力欄 → 表示中の名前 → 既定値 */
+function siteTitle(def){ const t=($('#siteInput').value||$('#siteName').textContent||'').trim(); return t && t!=='図面未読込' ? t : def; }
 $('#btnSave').onclick=async()=>{
-  if(!DR.length){ toast('先に図面を読み込んでください'); return; }
-  const name=($('#siteInput').value||$('#siteName').textContent||'無題').trim();
+  if(!DR.length && !bps.length){ toast('先に図面を読み込むか、座標でポイントを落としてください'); return; }
+  const name=siteTitle('無題');
   if(!db) await openDB();
   if(!db){ toast('この端末では保存できません'); return; }
   const drawings=[];
@@ -2312,6 +2693,7 @@ $('#btnSave').onclick=async()=>{
   const rec={id:'s'+Date.now(), v:2, name, drawings, cur:Math.max(0,DR.indexOf(curD)), visible,
     base:$('#base').value, opacity:+$('#opacity').value,
     photos:JSON.parse(JSON.stringify(photos)), nextNo:+$('#nextNo').value,
+    points:JSON.parse(JSON.stringify(bps)), showPoints:$('#chkPts').checked,
     strokes:JSON.parse(JSON.stringify(strokes)), locked, bearing:map.getBearing(),
     updated:Date.now()};
   tx('readwrite').put(rec);
@@ -2327,7 +2709,7 @@ async function loadSite(id){
    新形式：rec.drawings=[{name, blob|planSrc, st, visible, white, thr, boost}]
    旧形式（図面1枚）：rec.blob|rec.planSrc, rec.st, rec.white, rec.thr, rec.boost */
 function siteDrawings(rec){
-  if(Array.isArray(rec.drawings) && rec.drawings.length) return rec.drawings;
+  if(Array.isArray(rec.drawings) && (rec.drawings.length || (rec.points||[]).length)) return rec.drawings;   /* ポイントだけの現場は図面0枚 */
   return [{name:rec.name, blob:rec.blob, planSrc:rec.planSrc, st:rec.st, visible:true, white:!!rec.white, thr:rec.thr||225, boost:!!rec.boost}];
 }
 function loadRaw(src){
@@ -2370,19 +2752,21 @@ async function applySite(rec){
   strokes = Array.isArray(rec.strokes) ? JSON.parse(JSON.stringify(rec.strokes)) : [];
   redrawStrokes();
   selectDrawing(DR[Math.min(rec.cur||0, DR.length-1)], true);
-  const f=DR[0].st;
-  map.setView(L.latLng(f.lat,f.lng), 17);
+  map.closePopup(); if(measPt){ clearMeasTarget(); renderMeas(); }
+  bps=normBps(rec.points); bpSel=null; redrawBps(); showBps(rec.showPoints!==false);
+  if(DR.length){ const f=DR[0].st; map.setView(L.latLng(f.lat,f.lng), 17); }
   map.setBearing(typeof rec.bearing==='number' ? rec.bearing : 0);
+  if(!DR.length) fitBps();
   $('#siteName').textContent=rec.name; $('#siteInput').value=rec.name;
   closePanel(); setMode('map');
-  setLock(true);   /* 保存済みの現場は位置合わせ済みなので、立会中にずれないよう必ず固定して開く */
-  toast('「'+rec.name+'」を読み込みました'+(DR.length>1?`（図面${DR.length}枚）`:'')+(locked?'・図面は固定中':''));
+  setLock(DR.length>0);   /* 保存済みの現場は位置合わせ済みなので、立会中にずれないよう必ず固定して開く */
+  toast('「'+rec.name+'」を読み込みました'+(DR.length>1||bps.length?`（${[DR.length?`図面${DR.length}枚`:'',bps.length?`ポイント${bps.length}点`:''].filter(Boolean).join('・')}）`:'')+(locked?'・図面は固定中':''));
 }
 
 /* ===== 現場ファイルの書き出し・読み込み ===== */
 $('#btnExport').onclick=()=>{
-  if(!DR.length){ toast('先に図面を読み込んでください'); return; }
-  const name=($('#siteInput').value||$('#siteName').textContent||'現場').trim();
+  if(!DR.length && !bps.length){ toast('先に図面を読み込むか、座標でポイントを落としてください'); return; }
+  const name=siteTitle('現場');
   const drawings=DR.map(d=>{
     const cv=document.createElement('canvas'); cv.width=d.img.w; cv.height=d.img.h;
     cv.getContext('2d').putImageData(d.img.raw,0,0);
@@ -2393,6 +2777,7 @@ $('#btnExport').onclick=()=>{
   const rec={v:2, app:'調査位置立会ビューア', name, drawings, cur:Math.max(0,DR.indexOf(curD)), visible,
     base:$('#base').value, opacity:+$('#opacity').value,
     photos:JSON.parse(JSON.stringify(photos)), nextNo:+$('#nextNo').value,
+    points:JSON.parse(JSON.stringify(bps)), showPoints:$('#chkPts').checked,
     strokes:JSON.parse(JSON.stringify(strokes)), locked, bearing:map.getBearing(),
     updated:Date.now()};
   const blob=new Blob([JSON.stringify(rec)],{type:'application/json'});
@@ -2410,7 +2795,7 @@ $('#fileSite').onchange=e=>{
   r.onload=()=>{
     let rec;
     try{ rec=JSON.parse(r.result); }catch(_){ toast('この形式のファイルは読み込めません'); return; }
-    const ok = rec && ((Array.isArray(rec.drawings) && rec.drawings.length && rec.drawings.every(x=>x.planSrc&&x.st)) || (rec.planSrc && rec.st));
+    const ok = rec && ((Array.isArray(rec.drawings) && (rec.drawings.length || normBps(rec.points).length) && rec.drawings.every(x=>x.planSrc&&x.st)) || (rec.planSrc && rec.st));
     if(!ok){ toast('現場ファイルではないようです'); return; }
     applySite(rec);
   };
@@ -2470,7 +2855,7 @@ if(btnClr) btnClr.onclick=()=>{
 };
 
 /* 動作確認用フック */
-window.__ov = { map, pxToLL, llToPx, planUpBearing, get ST(){return ST}, get IMG(){return IMG}, get photos(){return photos}, get DR(){return DR}, get cur(){return curD}, selectDrawing };
+window.__ov = { map, pxToLL, llToPx, planUpBearing, get ST(){return ST}, get IMG(){return IMG}, get photos(){return photos}, get DR(){return DR}, get cur(){return curD}, selectDrawing, TM, get bps(){return bps}, parseBulk, readPoint, readDeg };
 
 /* 初期メッセージ */
 renderDrawList();
